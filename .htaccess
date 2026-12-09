@@ -1,0 +1,11 @@
+# InfinityFree (Apache): never serve project files that are not part of the site
+DirectoryIndex index.html
+<FilesMatch "\.(sql|md|json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
