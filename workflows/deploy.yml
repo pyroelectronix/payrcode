@@ -1,0 +1,40 @@
+name: Test & deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fire Code rules tests
+        run: node tests/rules.test.js
+
+      - name: PHP syntax check
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Upload to InfinityFree (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}        # e.g. ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}    # e.g. if0_12345678
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: /htdocs/
+          # inc/config.php lives only on the server – it is never uploaded or deleted.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            tests/**
+            README.md
+            inc/config.php

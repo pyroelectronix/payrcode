@@ -1,0 +1,8 @@
+# Server secrets – never commit
+inc/config.php
+inc/installed.lock
+*.sqlite
+# Tooling
+node_modules/
+.DS_Store
+*.log
